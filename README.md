@@ -129,6 +129,7 @@ Maintainer: [glsalierno](https://github.com/glsalierno).
 ## License
 
 - **Code** in this repository: **MIT** — see [LICENSE](LICENSE).
+- **HSPiP exclusion:** HSPiP software, CLI licenses, and `.sofx` data libraries are NOT covered by this MIT license. Obtain them separately from Hansen Solubility / HSPiP. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 - **Third-party terms** still apply: PubChem (NCBI), HSPiP (Hansen Solubility), Fisher / TCI websites.
 
 ## Docs
