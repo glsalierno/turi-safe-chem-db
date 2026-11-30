@@ -19,6 +19,7 @@ Research software from **TURI / UMass Lowell**. This repository’s code is MIT-
 | Batch CAS mode + CSV download | Yes |
 | Expert and automatic TURI hazard scores | Six science categories (Acute, Chronic, Ecological, Fate & Transport, Atmospheric, Physical), each 0–10; **overall = max** of those six (Process / Life Cycle are not in the overall). Bundled `data/p2oasys_score_lookup.sqlite`. Optional expert CSV overlay (`data/priority_expert_p2oasys_scores.csv`, sidebar toggle). Override the database path with `P2OASYS_SCORE_LOOKUP_DB`. |
 | PubChem identity / physchem / GHS / NFPA | Throttle-hardened client with disk cache |
+| CAMEO Chemicals NFPA 704 | Bundled `data/cameo_nfpa.sqlite` (~970 CAS) plus optional full desktop DB via `CAMEO_SQLITE`; sidebar toggle, default ON |
 | Fisher and TCI SDS enrichment | Optional, on-demand, best-effort (live HTTP may be blocked) |
 | HSPiP D/P/H/RER | Optional local `.sofx` and/or licensed CLI; not shipped |
 | HSP-predicted glove polymer screen | Not a breakthrough-time claim; curated SDS glove material wins when present |
@@ -90,6 +91,7 @@ CSV export uses a DoSS-compatible column layout.
 | `HSPIP_PATH` / `HSPIP_EXE` | HSPiP install dir or `HSPiP.exe` (sidebar also prompts). Placeholder: `<YOUR_HSPIP_INSTALL>` |
 | `HSPIP_DATA` / `HSPIP_DATA_DIR` | Directory of licensed HSPiP `.sofx` libraries |
 | `DOSS_ENABLE_FISHER` | Default for the Fisher SDS sidebar toggle (`1`/`0`; default on) |
+| `CAMEO_SQLITE` | Optional path to a full CAMEO Chemicals `cameo.sqlite` (default: bundled `data/cameo_nfpa.sqlite`) |
 | `PUBCHEM_MIN_INTERVAL_S` | Minimum seconds between PubChem requests (default `0.35`) |
 | `PUBCHEM_MAX_RETRIES` | Max retries on 429/503 (default `5`) |
 | `PUBCHEM_CACHE_DIR` | PubChem cache directory (default `data/cache/pubchem/`) |
@@ -108,6 +110,14 @@ The names above are the current environment-variable identifiers in this reposit
 - Optional Hansen D/P/H/RER when HSPiP data or CLI is configured.
 
 **Source rules:** never invent hazard scores, NFPA digits, prices, or Hansen parameters. Lab/bulk cost columns are **$/kg**, or `-` when unknown. NFPA Health/Flame use a precautionary max across Fisher / TCI / PubChem (see **NFPA Source**). Glove HSP flags are **HSP-predicted**, not breakthrough times. Automatic TURI hazard scores are labelled separately from **expert scores** (`source` is `expert` or `auto`); the two are never averaged, and expert values take precedence.
+
+## CAMEO Chemicals (NFPA 704)
+
+Local NOAA/EPA data — **not** a scrape of [cameochemicals.noaa.gov](https://cameochemicals.noaa.gov).
+
+- Bundled extract: `data/cameo_nfpa.sqlite` (~970 CAS with diamonds; preferred non-mixture row per CAS)
+- Optional full desktop DB: install [CAMEO Chemicals 3.1.0](https://www.epa.gov/cameo/cameo-chemicals-software) and/or set `CAMEO_SQLITE`
+- Sidebar toggle **CAMEO Chemicals NFPA (local)** (default ON); ratings merge with Fisher/TCI/PubChem via precautionary max
 
 ## Limits
 

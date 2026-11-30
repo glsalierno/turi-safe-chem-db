@@ -10,6 +10,7 @@ Small **seed** files and bundled score-lookup sqlite DBs:
 | `p2oasys_harvest.sqlite` | Canonical harvest pages 1–101 split (single-CAS chosen; mixtures parked) |
 | `fisher_catalog_by_cas.csv` | Fisher part numbers / product URLs |
 | `priority_solvents_queue.csv` | Queue metadata for batch runs |
+| `cameo_nfpa.sqlite` | Slim CAMEO Chemicals 3.1.0 NFPA 704 extract (one preferred row per CAS) |
 
 ## Do not commit here
 
