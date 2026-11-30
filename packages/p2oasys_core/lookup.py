@@ -3,9 +3,9 @@ P2OASys overall score lookup for DoSS on-demand (slim, no GHaz7 import).
 
 Sources (priority):
   1. Expert CSV — EXPERT_P2OASYS_CSV env, sidebar upload, or
-     ``priority_expert_p2oasys_scores.csv`` next to the app.
-  2. GHaz7 ``p2oasys_score_lookup.sqlite`` expert category scores.
-  3. Same SQLite auto category scores / auto_overall.
+     ``priority_expert_p2oasys_scores.csv`` next to the app (62-set overlay).
+  2. Bundled ``data/p2oasys_score_lookup.sqlite`` expert Auto6 (harvest single-CAS).
+  3. Same SQLite auto Auto6 / auto_overall for CAS with no expert row.
 
 Overall convention: max of Auto6 category maxima (Acute, Chronic, Ecological,
 Fate & Transport, Atmospheric, Physical). Process / Life Cycle are not included
@@ -20,6 +20,10 @@ from pathlib import Path
 from typing import Any, Optional
 
 import pandas as pd
+
+from packages.doss_core.logging_support import cas_context, get_logger
+
+logger = get_logger(__name__)
 
 # Monorepo roots: packages/p2oasys_core/lookup.py -> repo root
 PKG_DIR = Path(__file__).resolve().parent
@@ -38,11 +42,10 @@ GHAZ7_ROOT = (
     / "GHaz7"
     / "quick-hazard-assessment-app"
 )
-# SQLite score lookup: prefer env P2OASYS_SCORE_LOOKUP_DB (no user-home fallback).
-# Documented relative example when env unset:
-#   ../GHhaz6/GHaz7/quick-hazard-assessment-app/data/p2oasys_score_lookup.sqlite
+# SQLite score lookup: env P2OASYS_SCORE_LOOKUP_DB, then bundled data/, then sibling GHaz7.
+_BUNDLED_LOOKUP_DB = DATA_DIR / "p2oasys_score_lookup.sqlite"
 _EXAMPLE_RELATIVE_LOOKUP_DB = GHAZ7_ROOT / "data" / "p2oasys_score_lookup.sqlite"
-DEFAULT_LOOKUP_DB = _EXAMPLE_RELATIVE_LOOKUP_DB  # may not exist; prefer env
+DEFAULT_LOOKUP_DB = _BUNDLED_LOOKUP_DB
 
 # Auto6 category max columns in the priority expert export CSV.
 AUTO6_MAX_COLS = (
@@ -96,8 +99,8 @@ def _to_float(v: Any) -> Optional[float]:
     try:
         if isinstance(v, float) and pd.isna(v):
             return None
-    except Exception:
-        pass
+    except Exception as exc:
+        logger.debug("score_nan_check_failed error_type=%s", type(exc).__name__)
     try:
         return float(v)
     except (TypeError, ValueError):
@@ -150,12 +153,15 @@ def overall_from_auto6_maxes(row: pd.Series | dict) -> Optional[float]:
 def default_lookup_db_path() -> Path:
     """Resolve score-lookup SQLite path.
 
-    Prefer ``P2OASYS_SCORE_LOOKUP_DB``. If unset, return the documented relative
-    example path (may not exist) — never a user home directory.
+    Prefer ``P2OASYS_SCORE_LOOKUP_DB``. Else the bundled
+    ``data/p2oasys_score_lookup.sqlite`` if present, else the sibling GHaz7
+    example path (may not exist). Never a user home directory.
     """
     env = (os.environ.get("P2OASYS_SCORE_LOOKUP_DB") or "").strip()
     if env:
         return Path(env)
+    if _BUNDLED_LOOKUP_DB.is_file():
+        return _BUNDLED_LOOKUP_DB
     return _EXAMPLE_RELATIVE_LOOKUP_DB
 
 
@@ -181,7 +187,8 @@ def load_expert_csv(path: Path | str | None = None) -> Optional[pd.DataFrame]:
                 df["cas"] = df["cas"].astype(str).str.strip()
                 df["_cas_digits"] = df["cas"].map(normalize_cas)
                 return df
-            except Exception:
+            except Exception as exc:
+                logger.warning("expert_csv_read_failed error_type=%s", type(exc).__name__)
                 continue
     return None
 
@@ -231,7 +238,9 @@ def _sqlite_row(cas: str, db_path: Path | str | None = None) -> Optional[dict[st
             return {k: row[k] for k in row.keys()}
         finally:
             conn.close()
-    except Exception:
+    except Exception as exc:
+        logger.warning("sqlite_score_lookup_failed cas=%s error_type=%s",
+                       cas_context(disp), type(exc).__name__)
         return None
 
 
@@ -305,6 +314,55 @@ def resolve_p2oasys(
         "detail": hit.get("detail") or hit["source"],
         "name": hit.get("name"),
     }
+
+
+def load_cas_catalog(db_path: Path | str | None = None) -> list[dict[str, str]]:
+    """Load CAS + name catalog from the bundled score-lookup SQLite.
+
+    Returns list of dicts with keys: cas, name (best available from expert/auto),
+    has_expert, has_auto. Sorted by CAS. Used for UI searchable dropdowns.
+    """
+    path = Path(db_path) if db_path else default_lookup_db_path()
+    if not path.is_file():
+        return []
+    try:
+        conn = sqlite3.connect(str(path))
+        conn.row_factory = sqlite3.Row
+        try:
+            rows = conn.execute(
+                """SELECT cas, name_expert, name_auto, has_expert, has_auto
+                   FROM by_cas ORDER BY cas"""
+            ).fetchall()
+            result = []
+            for row in rows:
+                name = row["name_expert"] or row["name_auto"] or ""
+                result.append({
+                    "cas": row["cas"],
+                    "name": name,
+                    "has_expert": bool(row["has_expert"]),
+                    "has_auto": bool(row["has_auto"]),
+                })
+            return result
+        finally:
+            conn.close()
+    except Exception:
+        return []
+
+
+def cas_catalog_count(db_path: Path | str | None = None) -> int:
+    """Return count of CAS entries in the bundled score-lookup SQLite."""
+    path = Path(db_path) if db_path else default_lookup_db_path()
+    if not path.is_file():
+        return 0
+    try:
+        conn = sqlite3.connect(str(path))
+        try:
+            count = conn.execute("SELECT COUNT(*) FROM by_cas").fetchone()[0]
+            return count
+        finally:
+            conn.close()
+    except Exception:
+        return 0
 
 
 def documented_paths() -> dict[str, str]:

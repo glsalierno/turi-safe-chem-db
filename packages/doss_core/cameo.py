@@ -277,7 +277,7 @@ def lookup_cameo(cas: str, *, sqlite_path: Path | None = None) -> Optional[dict[
 
 
 def cameo_hazard_metrics(cas: str) -> list[str]:
-    """P2OASys scorer strings: ``'{n} - Health (CAMEO Chemicals)'``."""
+    """TURI hazard scorer strings: ``'{n} - Health (CAMEO Chemicals)'``."""
     hit = lookup_cameo(cas)
     if not hit:
         return []

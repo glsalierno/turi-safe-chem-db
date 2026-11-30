@@ -13,6 +13,13 @@ from typing import Any, Dict, List, Optional
 import pandas as pd
 import streamlit as st
 
+from packages.capability_report import capability_report
+from packages.doss_core.logging_support import cas_context, get_logger
+from packages.doss_core.system_diagnostics import (
+    active_overrides,
+    bundled_database,
+    dependency_versions,
+)
 from packages.doss_core.schema import (
     DOSS_COLUMNS,
     EMPTY_VALUE,
@@ -23,13 +30,16 @@ from packages.doss_core.schema import (
 )
 from packages.p2oasys_core.lookup import (
     DEFAULT_EXPERT_CSV,
-    DEFAULT_LOOKUP_DB,
     documented_paths,
+    default_lookup_db_path,
+    load_cas_catalog,
+    cas_catalog_count,
     load_expert_csv,
     resolve_p2oasys,
 )
 from packages.doss_core.pubchem import (
     PubChemError,
+    PubChemThrottledError,
     fetch_compound_data,
     get_smiles_for_cas,
     parse_numeric_with_unit,
@@ -50,6 +60,8 @@ from packages.doss_core.hspip import (
 )
 from packages.doss_core.glove_hsp import format_glove_hsp_flag
 from packages.doss_core.cameo import cameo_status, lookup_cameo
+
+logger = get_logger(__name__)
 
 st.set_page_config(
     page_title="TURI Safe Chem DB - DoSS",
@@ -462,7 +474,9 @@ def build_doss_row(
             elif tci.get("product_number"):
                 notes.append(f"TCI product {tci['product_number']}")
         except Exception as exc:
-            notes.append(f"TCI enrich skipped: {exc}")
+            logger.warning("vendor_enrichment_skipped vendor=TCI cas=%s error_type=%s",
+                           cas_context(cas), type(exc).__name__)
+            notes.append("TCI enrichment unavailable")
 
 
     # --- On-demand Fisher SDS (prefer over PubChem/TCI for NFPA + cost + SDS + §9 when present) ---
@@ -522,7 +536,9 @@ def build_doss_row(
             elif fisher.get("part_number"):
                 notes.append(f"Fisher part {fisher['part_number']}")
         except Exception as exc:
-            notes.append(f"Fisher enrich skipped: {exc}")
+            logger.warning("vendor_enrichment_skipped vendor=Fisher cas=%s error_type=%s",
+                           cas_context(cas), type(exc).__name__)
+            notes.append("Fisher enrichment unavailable")
 
     # --- Precautionary NFPA merge (higher rating wins; cite all sources on disagreement) ---
     h_val, h_note = _precautionary_nfpa(nfpa_health_cands)
@@ -577,8 +593,8 @@ def build_doss_row(
                 molar_vol = (mw_float / d_float) * 1000
                 row["Molar Volume"] = _fmt_num(molar_vol, 1)
                 prop_sources["Molar Volume"] = "calculated"
-        except (ValueError, TypeError):
-            pass
+        except (ValueError, TypeError) as exc:
+            logger.warning("molar_volume_skipped cas=%s error_type=%s", cas_context(cas), type(exc).__name__)
 
     # --- P2OASys (expert CSV → SQLite expert → SQLite auto) ---
     p2 = resolve_p2oasys(cas, expert_df)
@@ -705,47 +721,119 @@ def render_coverage_sidebar(row: Dict[str, Any]):
         )
 
 
+@st.cache_data(ttl=3600)
+def _load_universe_catalog():
+    """Cache the CAS catalog from SQLite for searchable dropdown."""
+    return load_cas_catalog()
+
+
+@st.cache_data(ttl=60, show_spinner=False)
+def _capability_statuses() -> list[dict[str, str]]:
+    # Reasons can contain filesystem paths or configuration URLs.
+    return [{"Capability": entry["name"], "Status": entry["status"]}
+            for entry in capability_report()]
+
+
+def render_system_diagnostics() -> None:
+    with st.sidebar.expander("System Diagnostics", expanded=False):
+        st.markdown("**Runtime versions**")
+        st.json(dependency_versions("turi-safe-chem-db", "0.1.0"), expanded=False)
+        db = bundled_database()
+        st.markdown("**Bundled score SQLite**")
+        st.caption(f"Status: {db['status']}")
+        if "rows" in db:
+            st.caption(f"Rows: {db['rows']:,}")
+        st.markdown("**Active overrides**")
+        names = active_overrides((
+            "DOSS_ENABLE_FISHER",
+            "EXPERT_P2OASYS_CSV",
+            "P2OASYS_SCORE_LOOKUP_DB",
+            "HSPIP_EXE",
+            "HSPIP_PATH",
+            "HSPIP_DATA",
+            "HSPIP_DATA_DIR",
+            "LOG_LEVEL",
+            "PUBCHEM_MIN_INTERVAL_S",
+            "PUBCHEM_MAX_RETRIES",
+            "PUBCHEM_CACHE_DIR",
+            "PUBCHEM_CACHE_MAX_AGE_S",
+            "PUBCHEM_BULK_DIR",
+            "PUBCHEM_DISABLE_BULK",
+            "P2OASYS_MATRIX_DIR",
+            "ODP_GWP_TABLE_PATH",
+            "CAA_HAP_LIST_PATH",
+            "ECOSAR_DISABLE",
+            "EPISUITE_PATH",
+            "IUCLID_API_URL",
+            "IUCLID_API_KEY",
+        ))
+        st.caption(", ".join(names) if names else "None")
+        st.markdown("**Capability registry**")
+        try:
+            statuses = _capability_statuses()
+            if statuses:
+                st.dataframe(statuses, hide_index=True, use_container_width=True)
+            else:
+                st.caption("No capabilities found")
+        except Exception as exc:
+            logger.warning("capability_report_unavailable error_type=%s", type(exc).__name__)
+            st.caption("Capability report unavailable")
+
+
 def main():
     st.title("🧪 TURI Safe Chem DB")
     st.markdown(
-        "Enter a CAS number (example: acetone `67-64-1`). "
+        "Select or search for a chemical from the P2OASys universe, or enter any CAS. "
         "We'll build a safer-solvent (DoSS) row."
     )
 
-    expert_df = load_expert_csv()
+    universe_catalog = _load_universe_catalog()
+    universe_count = len(universe_catalog)
+
+    expert_df = None
 
     st.sidebar.markdown("## Settings")
+    render_system_diagnostics()
 
-    uploaded_file = st.sidebar.file_uploader(
-        "Upload P2OASys Expert CSV",
-        type=["csv"],
-        help="CSV with 'cas' column and Auto6 category max columns for P2OASys scoring",
-    )
-    if uploaded_file is not None:
-        try:
-            expert_df = pd.read_csv(uploaded_file)
-            cols_lower = {c.lower(): c for c in expert_df.columns}
-            if "cas" in cols_lower and cols_lower["cas"] != "cas":
-                expert_df = expert_df.rename(columns={cols_lower["cas"]: "cas"})
-            expert_df["cas"] = expert_df["cas"].astype(str).str.strip()
-            st.sidebar.success("Loaded P2OASys expert data (upload)")
-        except Exception as e:
-            st.sidebar.error(f"Failed to load CSV: {e}")
-    elif expert_df is not None:
-        src = (
-            os.environ.get("EXPERT_P2OASYS_CSV")
-            if os.environ.get("EXPERT_P2OASYS_CSV")
-            and os.path.exists(os.environ.get("EXPERT_P2OASYS_CSV", ""))
-            else str(DEFAULT_EXPERT_CSV)
+    _lookup_db = default_lookup_db_path()
+    if _lookup_db.is_file():
+        st.sidebar.success(f"P2OASys universe: **{universe_count:,}** chemicals")
+        st.sidebar.caption(f"Score DB: `{_lookup_db.name}`")
+    else:
+        st.sidebar.warning("P2OASys score lookup DB not found")
+
+    with st.sidebar.expander("Expert CSV overlay (optional)", expanded=False):
+        st.caption(
+            "Optional: upload a custom expert CSV to override scores for specific CAS. "
+            "The bundled SQLite (expert + auto) is the default source."
         )
-        st.sidebar.info(f"Expert CSV: `{os.path.basename(src)}` ({len(expert_df)} rows)")
-    else:
-        st.sidebar.warning("No expert P2OASys CSV loaded")
-
-    if DEFAULT_LOOKUP_DB.is_file():
-        st.sidebar.caption(f"Auto/expert SQLite: `{DEFAULT_LOOKUP_DB.name}`")
-    else:
-        st.sidebar.caption("GHaz7 score lookup DB not found (auto fallback unavailable)")
+        uploaded_file = st.file_uploader(
+            "Upload P2OASys Expert CSV",
+            type=["csv"],
+            help="CSV with 'cas' column and Auto6 category max columns for P2OASys scoring",
+            key="expert_csv_upload",
+        )
+        load_default_csv = st.checkbox(
+            "Load default priority-62 CSV",
+            value=False,
+            help=f"Load {DEFAULT_EXPERT_CSV.name} as overlay (62-solvent curated subset)",
+        )
+        if uploaded_file is not None:
+            try:
+                expert_df = pd.read_csv(uploaded_file)
+                cols_lower = {c.lower(): c for c in expert_df.columns}
+                if "cas" in cols_lower and cols_lower["cas"] != "cas":
+                    expert_df = expert_df.rename(columns={cols_lower["cas"]: "cas"})
+                expert_df["cas"] = expert_df["cas"].astype(str).str.strip()
+                st.success(f"Loaded expert CSV ({len(expert_df)} rows)")
+            except Exception as e:
+                st.error(f"Failed to load CSV: {e}")
+        elif load_default_csv:
+            expert_df = load_expert_csv()
+            if expert_df is not None:
+                st.info(f"Priority-62 overlay: {len(expert_df)} rows")
+            else:
+                st.warning("Default CSV not found")
 
     # Vendor toggles under expander — keep defaults ON for enrichment
     _fisher_env = (os.environ.get("DOSS_ENABLE_FISHER") or "1").strip().lower()
@@ -786,11 +874,37 @@ def main():
         col1, col2 = st.columns([1, 2])
 
         with col1:
-            cas_input = st.text_input(
-                "CAS Number",
-                placeholder="e.g., 67-64-1 (acetone)",
-                help="Chemical ID — try acetone 67-64-1",
+            catalog_options = [""] + [
+                f"{item['cas']} — {item['name']}" if item["name"] else item["cas"]
+                for item in universe_catalog
+            ]
+            st.markdown("**From P2OASys universe:**")
+            selected_chem = st.selectbox(
+                "Search chemicals",
+                options=catalog_options,
+                index=0,
+                placeholder="Type to search CAS or name…",
+                help=f"Browse {universe_count:,} chemicals from the bundled P2OASys score database",
+                label_visibility="collapsed",
             )
+
+            st.markdown("**Or enter any CAS:**")
+            cas_input = st.text_input(
+                "CAS Number (any)",
+                placeholder="e.g., 67-64-1",
+                help="Enter CAS for chemicals not in the universe (uses PubChem lookup)",
+                label_visibility="collapsed",
+            )
+
+            final_cas = ""
+            if selected_chem:
+                final_cas = selected_chem.split(" — ")[0].strip()
+            elif cas_input:
+                final_cas = cas_input.strip()
+
+            if final_cas:
+                st.caption(f"Selected: **{final_cas}**")
+
             name_input = st.text_input(
                 "Solvent Name (optional)",
                 placeholder="e.g., Acetone",
@@ -798,11 +912,11 @@ def main():
             )
             generate_btn = st.button("Generate Row", type="primary", use_container_width=True)
 
-        if generate_btn and cas_input:
+        if generate_btn and final_cas:
             with st.spinner("Fetching PubChem / P2OASys / Fisher / TCI…"):
                 try:
                     pubchem_data = fetch_compound_data(
-                        cas_input.strip(),
+                        final_cas,
                         name_hint=name_input.strip() if name_input else None,
                     )
                     row = build_doss_row(
@@ -825,6 +939,13 @@ def main():
                         row = apply_cli_hsp_to_row(row, result)
                     st.session_state["current_row"] = row
                     st.session_state["current_rows"] = [row]
+                except PubChemThrottledError as e:
+                    st.error(
+                        "⚠️ **PubChem throttled** — the service is experiencing high request volume "
+                        "from your organization or network. Try again in a few minutes, or use the "
+                        "bundled P2OASys SQLite scores which work offline."
+                    )
+                    st.caption(f"Technical: {e}")
                 except PubChemError as e:
                     st.error(f"PubChem lookup failed: {e}")
                 except Exception as e:
@@ -885,6 +1006,7 @@ def main():
                 rows = []
                 errors = []
 
+                throttled = False
                 for i, cas in enumerate(cas_list):
                     status_text.text(f"Processing {cas} ({i+1}/{len(cas_list)})")
                     progress_bar.progress((i + 1) / len(cas_list))
@@ -899,6 +1021,15 @@ def main():
                             enable_cameo=enable_cameo,
                         )
                         rows.append(row)
+                    except PubChemThrottledError as e:
+                        errors.append(f"{cas}: THROTTLED - {e}")
+                        empty = empty_row()
+                        empty["CAS"] = cas
+                        empty["P2OASys Source"] = EMPTY_VALUE
+                        rows.append(empty)
+                        throttled = True
+                        status_text.text(f"Stopped at {cas} — PubChem throttled")
+                        break
                     except Exception as e:
                         errors.append(f"{cas}: {e}")
                         empty = empty_row()
@@ -906,7 +1037,14 @@ def main():
                         empty["P2OASys Source"] = EMPTY_VALUE
                         rows.append(empty)
 
-                status_text.text("Done!")
+                if not throttled:
+                    status_text.text("Done!")
+                else:
+                    st.error(
+                        "⚠️ **PubChem throttled** — batch processing stopped. "
+                        "The service is experiencing high request volume from your organization. "
+                        "Partial results shown below. Try again later or reduce batch size."
+                    )
 
                 if errors:
                     with st.expander(f"⚠️ {len(errors)} lookup errors"):
@@ -932,18 +1070,16 @@ def main():
                         use_container_width=True,
                     )
 
-    paths = documented_paths()
     st.markdown("---")
     st.markdown(
         f"""
         <small>
-        <b>Data Sources:</b> PubChem PUG REST; expert P2OASys CSV
-        (<code>{os.path.basename(paths['default_expert_csv'])}</code> /
-        <code>EXPERT_P2OASYS_CSV</code>); optional GHaz7 score lookup via
-        <code>P2OASYS_SCORE_LOOKUP_DB</code>; local <b>CAMEO Chemicals</b> NFPA 704 sqlite;
-        on-demand <b>Fisher</b> and <b>TCI</b> SDS/catalog
-        (best-effort; TCI may hit Akamai/403 — local cache used when present).
-        Sigma/Millipore stubbed (access pending).<br>
+        <b>Data Sources:</b> Bundled P2OASys score universe
+        (<code>data/p2oasys_score_lookup.sqlite</code> — {universe_count:,} chemicals;
+        override <code>P2OASYS_SCORE_LOOKUP_DB</code>); PubChem PUG REST for identity/physchem;
+        local <b>CAMEO Chemicals</b> NFPA 704 sqlite;
+        on-demand <b>Fisher</b> and <b>TCI</b> SDS/catalog enrichment
+        (best-effort; TCI may hit Akamai/403). Optional expert CSV overlay via sidebar.<br>
         <b>P2OASys:</b> overall = max of Auto6 category maxima; source column =
         <code>expert</code> | <code>auto</code> | <code>-</code>.<br>
         <b>Reference:</b> Column structure matches TURI DoSS.xlsx sheet
