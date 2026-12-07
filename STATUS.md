@@ -46,6 +46,16 @@ Keep Cursor posted: update this file after meaningful steps (not chat alone).
 4. Optional: pause or fix harvest-compile routine resource_exhausted
 5. Follow-up: rename remaining code-level identifiers / env vars / UI strings that still use the historical mark (not this docs PR)
 
+## IUCLID Access (PR #9, merged 2026-12-07)
+- NEW | `packages/iuclid_core/` - ECHA REACH Study Results dossier parser (optional, local-only)
+- Extracts: acute tox (oral/dermal/inhalation LD50/LC50), aquatic (fish/daphnia/algae LC50/EC50), repeated-dose NOAEL/LOAEL, physchem (flash point, VP, log Kow)
+- Config via env: `IUCLID_DOSSIER_SOURCE`, `IUCLID_DOSSIER_INDEX`, `IUCLID_FORMAT_DIR`, `IUCLID_CACHE_DIR`
+- Legacy aliases: `OFFLINE_LOCAL_ARCHIVE`, `OFFLINE_DOSSIER_INFO_XLSX`
+- CLI: `python -m packages.iuclid_core.cache build --scope universe`
+- Output: TURI hazard-score extra_sources format with `source=IUCLID`, `predicted=False`, reliability filtering
+- Tests use SYNTHETIC fixtures only (no ECHA data committed)
+- Clear logging when not configured ("IUCLID disabled: IUCLID_DOSSIER_SOURCE not set")
+
 ## Hard rules
 - No HSPiP.exe, licenses, or `.sofx` in git
 - Never invent HSP / NFPA / prices

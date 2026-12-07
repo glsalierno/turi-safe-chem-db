@@ -232,16 +232,19 @@ capabilities:
 
   iuclid_dossiers:
     name: "IUCLID dossiers"
-    description: "IUCLID 6 dossier access for regulatory data"
-    module: "packages.iuclid.access"
+    description: "Optional reader for ECHA REACH Study Results dossiers (IUCLID 6 .i6z); local data only"
+    module: "packages.iuclid_core"
     required: false
     licensed: false
     env_vars:
-      - "IUCLID_API_URL"
-      - "IUCLID_API_KEY"
+      - "IUCLID_ENABLED"
+      - "IUCLID_DOSSIER_SOURCE"
+      - "IUCLID_DOSSIER_INDEX"
+      - "IUCLID_FORMAT_DIR"
+      - "IUCLID_CACHE_DIR"
     test_id: "test_capabilities::test_iuclid_dossiers"
     pr: "#9"
-    status: "TODO"
+    status: "optional"
 
   # ─────────────────────────────────────────────────────────────────────────────
   # Core application
