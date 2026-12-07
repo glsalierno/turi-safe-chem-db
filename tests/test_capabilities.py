@@ -347,11 +347,15 @@ def test_caa_hap_list():
 
 
 def test_ecosar_pyepisuite():
-    """ECOSAR/pyepisuite is TODO."""
+    """ECOSAR module loads and returns a safe error dict when pyepisuite is absent."""
     registry = load_registry()
     cap = registry["capabilities"]["ecosar_pyepisuite"]
-    assert cap["status"] == "TODO", "ecosar_pyepisuite should be TODO until PR #6"
-    pytest.skip("ecosar_pyepisuite is TODO (PR #6)")
+    assert cap["status"] == "optional"
+    mod = importlib.import_module(cap["module"])
+    assert callable(mod.ecosar_available)
+    if not mod.ecosar_available():
+        result = mod.fetch_ecosar_rows(["67-64-1"])
+        assert result["ok"] is False
 
 
 def test_iuclid_dossiers():

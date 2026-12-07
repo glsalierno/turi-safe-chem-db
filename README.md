@@ -161,6 +161,41 @@ A single clear log message is emitted: `"IUCLID disabled: IUCLID_DOSSIER_SOURCE 
 
 When using ECHA REACH Study Results data, cite ECHA as the source per their legal notice. The data is **not for REACH registration purposes**.
 
+## ECOSAR (optional)
+
+**ECOSAR ecological toxicity** predictions via the unofficial [pyepisuite](https://pypi.org/project/pyepisuite/) remote API. This is an **optional dependency** — the module degrades gracefully when pyepisuite is not installed.
+
+- Uses `PYEPISUITE_MODE=remote` (API-only, no EPA binaries redistributed)
+- Provides acute aquatic toxicity summaries (Fish LC50, Daphnid LC50, Algae EC50)
+- **Never invents values** — returns error dicts when data unavailable
+
+Install the optional dependency:
+
+```bash
+pip install -r requirements-ecosar.txt
+```
+
+Usage:
+
+```python
+from packages.doss_core.ecosar import ecosar_available, summarize_ecosar_for_cas
+
+if ecosar_available():
+    result = summarize_ecosar_for_cas("67-64-1")  # acetone
+    print(result["fish_96h_lc50"])
+```
+
+When pyepisuite is not installed, all functions return safe error dicts:
+
+```python
+from packages.doss_core.ecosar import fetch_ecosar_rows
+
+result = fetch_ecosar_rows(["67-64-1"])
+# {"ok": False, "error": "pyepisuite_not_installed", ...}
+```
+
+**Note:** pyepisuite is MIT-licensed and unaffiliated with EPA. This repo never ships EPA ECOSAR binaries.
+
 ## Outputs
 
 - On-screen assessment for one or many CAS numbers.

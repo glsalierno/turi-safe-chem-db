@@ -216,15 +216,14 @@ capabilities:
   ecosar_pyepisuite:
     name: "ECOSAR/pyepisuite (optional)"
     description: "ECOSAR aquatic toxicity and EPI Suite property estimation"
-    module: "packages.ecosar.pyepisuite"
+    module: "packages.doss_core.ecosar"
     required: false
-    licensed: true
+    licensed: false
     env_vars:
-      - "EPISUITE_PATH"
-      - "ECOSAR_DISABLE"
+      - "PYEPISUITE_MODE"
     test_id: "test_capabilities::test_ecosar_pyepisuite"
     pr: "#6"
-    status: "TODO"
+    status: "optional"
 
   # ─────────────────────────────────────────────────────────────────────────────
   # IUCLID dossier access
