@@ -261,8 +261,6 @@ Results include explicit provenance flags:
 - **Offline mode does NOT write to HTTP cache** — keeps caches honest
 - See [CAPABILITIES.md](CAPABILITIES.md) for full capability matrix
 
-## Fisher & TCI SDS enrichment
-
 ## Limits
 
 - HSPiP.exe, CLI licenses, and `.sofx` libraries are not included. Obtain HSPiP yourself from [hansen-solubility.com](https://www.hansen-solubility.com/HSPiP). Close the HSPiP GUI before using the CLI.
