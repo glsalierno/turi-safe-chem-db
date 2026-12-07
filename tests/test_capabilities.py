@@ -156,11 +156,13 @@ def test_pubchem_pug_view_ghs():
 
 
 def test_pubchem_ftp_bulk():
-    """PubChem FTP bulk capability is TODO — test is a placeholder."""
+    """PubChem FTP bulk index module loads; full coverage lives in tests/test_pubchem_bulk.py."""
     registry = load_registry()
     cap = registry["capabilities"]["pubchem_ftp_bulk"]
-    assert cap["status"] == "TODO", "pubchem_ftp_bulk should be TODO until PR #7"
-    pytest.skip("pubchem_ftp_bulk is TODO (PR #7)")
+    assert cap["status"] == "optional"
+    mod = importlib.import_module(cap["module"])
+    for fn in ("build_index", "lookup_cid_by_cas", "lookup_cas_full", "get_index_status"):
+        assert callable(getattr(mod, fn)), fn
 
 
 # ─────────────────────────────────────────────────────────────────────────────

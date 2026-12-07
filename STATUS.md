@@ -11,6 +11,7 @@ Keep Cursor posted: update this file after meaningful steps (not chat alone).
 ## Now
 - PASS | 2026-11-15 ET Docs/metadata: remove trademark from public prose; README quickstart + `CITATION.cff`; keep code identifiers unchanged (follow-up)
 - WIP  | 2026-09-27 ET Capability registry: `capabilities.yaml`, `CAPABILITIES.md`, `test_capabilities.py`, capability_report CLI, PR template
+- PASS | 2026-12-07 ET PubChem FTP bulk index merged (rebuild of #7 on current main). Earlier: 2026-09-28 ET rework: CID-Identifiers PRIMARY source, multi-CID resolution, LCSS parsing (GHS/NFPA/flash), offline mode, source flags (pubchem_source, toxicity_sections), fixed size claims (~11 GB full, ~1.1 GB core)
 - PASS | 2026-09-23 ET PubChem throttle hardening: rate limiting, cache, backoff+jitter, PubChemThrottledError, UI messaging, tests
 - PASS | 2026-09-23 ET DoSS app now based on full score-lookup universe (~1,250 CAS), not priority-62 set
 - PASS | 2026-09-23 ET Added searchable chemical picker from bundled SQLite universe
@@ -24,6 +25,8 @@ Keep Cursor posted: update this file after meaningful steps (not chat alone).
 
 ## Builds (code)
 - 2026-09-23 ET | code | Full score-lookup universe picker in DoSS app; priority-62 CSV optional overlay | branch `cursor/full-universe-picker-e2cc` | PR
+- 2026-09-27 ET | code | PubChem FTP bulk index for local CAS lookups; streaming parser, CLI, API fallback | branch `cursor/pubchem-ftp-bulk-8f89` | PR (draft)
+- 2026-09-23 ET | code | Full P2OASys universe picker in DoSS app; priority-62 CSV optional overlay | branch `cursor/full-universe-picker-e2cc` | PR
 - 2026-09-18 ~05:36 ET | code | robocopy monorepo → TURI-SafeChemDB-TeamsPack\app (excl .git/.venv/__pycache__) | sqlite+docx+bat verified | PASS
 - 2026-09-13 ET | code | Initial push + Teams-first onboarding | `3920787`, `bbc1cd1` @ main | PASS
 - 2026-09-13 ET | code | CAMEO NFPA 704 local sqlite lookup | branch `feat/cameo-nfpa-lookup` `bb162a9` | PASS (not merged to main)
