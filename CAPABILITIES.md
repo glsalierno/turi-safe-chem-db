@@ -31,7 +31,7 @@ The capability registry ensures:
 |------------|--------|-------------|
 | **PubChem PUG-REST** | ✅ active | CAS→CID lookup, identity, physchem via REST API |
 | **PubChem PUG-View GHS** | ✅ active | Extended hazard data (GHS codes, NFPA ratings) |
-| **PubChem FTP bulk** | 📝 TODO (#7) | Bulk compound index for offline lookups |
+| **PubChem FTP bulk** | 🔶 optional (#7) | Bulk compound index for offline lookups |
 
 ### Environment Variables
 - `PUBCHEM_MIN_INTERVAL_S` — Minimum seconds between requests (default 0.35)

@@ -54,7 +54,7 @@ capabilities:
       - "PUBCHEM_DISABLE_BULK"
     test_id: "test_capabilities::test_pubchem_ftp_bulk"
     pr: "#7"
-    status: "TODO"
+    status: "optional"
 
   # ─────────────────────────────────────────────────────────────────────────────
   # TURI hazard scoring capabilities (capability IDs / env vars unchanged)
