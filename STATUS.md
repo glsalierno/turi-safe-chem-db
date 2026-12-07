@@ -12,6 +12,7 @@ Keep Cursor posted: update this file after meaningful steps (not chat alone).
 - PASS | 2026-11-15 ET Docs/metadata: remove trademark from public prose; README quickstart + `CITATION.cff`; keep code identifiers unchanged (follow-up)
 - WIP  | 2026-09-27 ET Capability registry: `capabilities.yaml`, `CAPABILITIES.md`, `test_capabilities.py`, capability_report CLI, PR template
 - PASS | 2026-12-07 ET PubChem FTP bulk index merged (rebuild of #7 on current main). Earlier: 2026-09-28 ET rework: CID-Identifiers PRIMARY source, multi-CID resolution, LCSS parsing (GHS/NFPA/flash), offline mode, source flags (pubchem_source, toxicity_sections), fixed size claims (~11 GB full, ~1.1 GB core)
+- PASS | 2026-12-07 ET TURI hazard scorer + automatic scoring with expert-first routing merged (rebuild of #12; includes the #8 scorer port and #10 up to its ECOSAR gap-fill rule; #10's last 4 scoring commits held out)
 - PASS | 2026-09-23 ET PubChem throttle hardening: rate limiting, cache, backoff+jitter, PubChemThrottledError, UI messaging, tests
 - PASS | 2026-09-23 ET DoSS app now based on full score-lookup universe (~1,250 CAS), not priority-62 set
 - PASS | 2026-09-23 ET Added searchable chemical picker from bundled SQLite universe

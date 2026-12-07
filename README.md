@@ -59,7 +59,7 @@ PYTHONPATH=. pytest
 PYTHONPATH=. python -m packages.capability_report
 ```
 
-Last clean local run on this tree: **`57 passed, 18 skipped`** (`pytest` with `PYTHONPATH=.`).
+Last clean local run on this tree: **`307 passed, 16 skipped`** (`pytest` with `PYTHONPATH=.`).
 
 ### TURI coworkers (no Git required)
 
@@ -82,11 +82,39 @@ PYTHONPATH=. python -c "from packages.p2oasys_core.lookup import resolve_p2oasys
 
 CSV export uses a DoSS-compatible column layout.
 
+## TURI hazard scorer
+
+`packages/p2oasys_scorer/` computes TURI hazard scores from hazard evidence, using the bundled TURI Hazard Matrix (`Hazard Matrix Group Review 9-19-23.xlsx`). Scorer version: `p2oasys_scorer_v6.6_site_top2` (module names are unchanged for now).
+
+```python
+from packages.p2oasys_scorer import (
+    load_p2oasys_matrix,
+    compute_p2oasys_scores,
+    compute_p2oasys_scores_with_trace,
+    SCORER_VERSION,
+)
+
+matrix = load_p2oasys_matrix(DEFAULT_MATRIX_PATH)          # bundled matrix
+scores = compute_p2oasys_scores(hazard_data, matrix)
+scores, trace = compute_p2oasys_scores_with_trace(hazard_data, matrix)  # with audit trail
+```
+
+- **Aggregation:** subcategory and category scores use the mean of the two highest values (not the max), as on the TURI site.
+- **34 automatic subcategories:** Acute 9, Chronic 7, Ecological 2, Fate 3, Atmospheric 4, Physical 9.
+- **Decision trace:** every score lists its evidence, rejected candidates and the matrix rule used.
+- **pH heuristic:** U-shaped pH scoring from experimental or OPERA pKa, or functional-group SMARTS.
+
+**Bundled data:** the TURI Hazard Matrix, IARC / ODP / GWP / HAP lookup CSVs, a CAMEO NFPA SQLite and IPCC GWP tables.
+
+`packages/auto_p2oasys/` returns **expert scores** from the bundled score database when a chemical has them, and otherwise falls back to the automatic pipeline (PubChem, CAMEO, CompTox, IUCLID, SDS and prediction adapters) and the scorer above.
+
 ## Configuration
 
 | Variable | Purpose |
 |----------|---------|
 | `P2OASYS_SCORE_LOOKUP_DB` | Override path to the bundled score-lookup SQLite (default `data/p2oasys_score_lookup.sqlite`) |
+| `P2OASYS_MATRIX_PATH` | Override path to the TURI Hazard Matrix Excel (default: bundled in `packages/p2oasys_scorer/data/`) |
+| `P2OASYS_DATA_DIR` | Override the scorer's lookup-table directory (IARC, ODP/GWP, HAP CSVs) |
 | `EXPERT_P2OASYS_CSV` | Optional expert CSV overlay (not loaded until the sidebar checkbox or an upload) |
 | `HSPIP_PATH` / `HSPIP_EXE` | HSPiP install dir or `HSPiP.exe` (sidebar also prompts). Placeholder: `<YOUR_HSPIP_INSTALL>` |
 | `HSPIP_DATA` / `HSPIP_DATA_DIR` | Directory of licensed HSPiP `.sofx` libraries |
@@ -283,6 +311,27 @@ Maintainer: [glsalierno](https://github.com/glsalierno).
 - **Code** in this repository: **MIT** — see [LICENSE](LICENSE).
 - **HSPiP exclusion:** HSPiP software, CLI licenses, and `.sofx` data libraries are NOT covered by this MIT license. Obtain them separately from Hansen Solubility / HSPiP. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 - **Third-party terms** still apply: PubChem (NCBI), HSPiP (Hansen Solubility), Fisher / TCI websites.
+
+## Capability Registry
+
+Every feature is tracked in the **capability registry** to prevent silent feature loss:
+
+```bash
+# Show status of all capabilities
+python -m packages.capability_report
+```
+
+Output shows ACTIVE, DISABLED, MISSING_DATA, or TODO for each capability, with env vars to configure.
+
+| File | Purpose |
+|------|---------|
+| `capabilities.yaml` | Machine-readable registry with modules, tests, env vars |
+| `CAPABILITIES.md` | Human-readable capability documentation |
+| `tests/test_capabilities.py` | One test per capability |
+| `packages/capability_config.py` | Centralized config (no hard-coded paths) |
+| `docs/PORTING_CHECKLIST.md` | Version/release guidelines |
+
+See [CAPABILITIES.md](CAPABILITIES.md) for the full capability list.
 
 ## Docs
 

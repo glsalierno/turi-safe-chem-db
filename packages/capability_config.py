@@ -182,6 +182,21 @@ class SDSEnrichConfig:
         """Whether TCI SDS enrichment is enabled (always on for now)."""
         return True
 
+    @staticmethod
+    def sds_cache_dir() -> Path | None:
+        """
+        Offline SDS cache root directory.
+        
+        Layout: <DIR>/<cas>/<vendor>/<revision>/<sha256[:12]>/original.pdf
+        Set TSCD_SDS_CACHE_DIR environment variable or use --sds-cache CLI option.
+        """
+        return _env_path("TSCD_SDS_CACHE_DIR")
+
+    @staticmethod
+    def sds_allow_mixture() -> bool:
+        """Whether to include mixture/solution SDS values in scoring."""
+        return _env_bool("TSCD_SDS_ALLOW_MIXTURE", default=False)
+
 
 # ─────────────────────────────────────────────────────────────────────────────
 # Scorer reference tables (PR #8)
@@ -216,7 +231,16 @@ class ScorerConfig:
 # ─────────────────────────────────────────────────────────────────────────────
 
 class ExternalToolsConfig:
-    """External tool paths (ECOSAR, IUCLID)."""
+    """External tool paths (ECOSAR, IUCLID, CompTox, CPDB, Maestri FPT)."""
+
+    @staticmethod
+    def fpt_model_dir() -> Path | None:
+        """Directory containing Maestri flash point models.
+        
+        Models are NOT committed to repo (trained on licensed DIPPR/HSPiP/Yaws data).
+        Set TURI_FPT_MODEL_DIR to directory containing fpt_model_zenodo10.joblib etc.
+        """
+        return _env_path("TURI_FPT_MODEL_DIR")
 
     @staticmethod
     def episuite_path() -> Path | None:
@@ -237,6 +261,21 @@ class ExternalToolsConfig:
     def iuclid_api_key() -> str | None:
         """IUCLID API key (PR #9)."""
         return os.environ.get("IUCLID_API_KEY", "").strip() or None
+
+    @staticmethod
+    def dsstox_cache_path() -> Path | None:
+        """Path to DSSTox parquet/sqlite cache."""
+        return _env_path("DSSTOX_CACHE_PATH")
+
+    @staticmethod
+    def epa_api_key() -> str | None:
+        """EPA API key for ToxValDB."""
+        return os.environ.get("EPA_API_KEY", "").strip() or None
+
+    @staticmethod
+    def cpdb_db_path() -> Path | None:
+        """Path to CPDB sqlite database."""
+        return _env_path("CPDB_DB_PATH")
 
 
 # ─────────────────────────────────────────────────────────────────────────────
