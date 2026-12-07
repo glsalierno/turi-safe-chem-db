@@ -32,6 +32,7 @@ data/cache/
 !data/cameo_nfpa.sqlite
 !data/p2oasys_score_lookup.sqlite
 !data/p2oasys_harvest.sqlite
+!packages/p2oasys_scorer/data/*.sqlite
 
 # OneDrive / machine-specific
 OneDrive/
@@ -67,3 +68,5 @@ data/iuclid_cache/
 **/offline_snippets_cache*.db
 # Allow synthetic test fixtures
 !tests/fixtures/iuclid/
+# User survey answers (public repo - don't commit user data)
+data/survey_answers/
