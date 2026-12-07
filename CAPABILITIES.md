@@ -138,13 +138,16 @@ Six science categories (Acute, Chronic, Ecological, Fate & Transport, Atmospheri
 | Capability | Status | Description |
 |------------|--------|-------------|
 | **ECOSAR/pyepisuite** | 📝 TODO (#6) | Aquatic toxicity and EPI Suite estimation |
-| **IUCLID dossiers** | 📝 TODO (#9) | IUCLID 6 dossier access |
+| **IUCLID dossiers** | 🔶 optional (#9) | ECHA REACH Study Results dossiers (IUCLID 6), local data only |
 
 ### Environment Variables
 - `EPISUITE_PATH` — Path to EPI Suite installation (PR #6)
 - `ECOSAR_DISABLE` — Set `1` to disable ECOSAR (PR #6)
-- `IUCLID_API_URL` — IUCLID API endpoint (PR #9)
-- `IUCLID_API_KEY` — IUCLID API key (PR #9)
+- `IUCLID_ENABLED` — `true`/`false`/`auto` (default auto: on when a source is set)
+- `IUCLID_DOSSIER_SOURCE` — Folder or bulk `.zip` of ECHA REACH Study Results dossiers
+- `IUCLID_DOSSIER_INDEX` — ECHA `dossier_info*.xlsx` or a prebuilt `.sqlite` index
+- `IUCLID_FORMAT_DIR` — IUCLID format pack for phrase labels (optional)
+- `IUCLID_CACHE_DIR` — Cache location (default `~/.turi-safe-chem-db/iuclid_cache/`)
 
 ---
 

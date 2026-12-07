@@ -355,11 +355,17 @@ def test_ecosar_pyepisuite():
 
 
 def test_iuclid_dossiers():
-    """IUCLID dossiers is TODO."""
+    """IUCLID reader loads and reports a clear disabled status when no source is set."""
     registry = load_registry()
     cap = registry["capabilities"]["iuclid_dossiers"]
-    assert cap["status"] == "TODO", "iuclid_dossiers should be TODO until PR #9"
-    pytest.skip("iuclid_dossiers is TODO (PR #9)")
+    assert cap["status"] == "optional"
+    mod = importlib.import_module(cap["module"])
+    assert callable(mod.lookup_cas)
+    assert callable(mod.get_extra_sources)
+    from packages.iuclid_core import config
+    with mock.patch.dict("os.environ", {"IUCLID_ENABLED": "false"}):
+        config.reset_config_log()
+        assert config.is_enabled() is False
 
 
 # ─────────────────────────────────────────────────────────────────────────────
