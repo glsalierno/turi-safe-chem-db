@@ -50,12 +50,12 @@ Six science categories (Acute, Chronic, Ecological, Fate & Transport, Atmospheri
 | Capability | Status | Description |
 |------------|--------|-------------|
 | **TURI hazard score lookup** | ✅ active | Expert/auto overall scores from bundled SQLite |
-| **TURI hazard matrix + scorer** | 📝 TODO (#8) | Full hazard matrix computation |
+| **TURI hazard matrix + scorer** | ✅ active (#22) | Full hazard matrix computation (`packages.p2oasys_scorer`, scorer v6.9) |
 
 ### Environment Variables
 - `P2OASYS_SCORE_LOOKUP_DB` — Override path to score lookup SQLite (current identifier; see README)
 - `EXPERT_P2OASYS_CSV` — Optional expert CSV overlay (current identifier)
-- `P2OASYS_MATRIX_DIR` — Directory for hazard matrix data (PR #8)
+- `P2OASYS_MATRIX_PATH` — Override path to the hazard matrix workbook (default: bundled in `packages/p2oasys_scorer/data/`)
 
 ---
 
@@ -95,10 +95,10 @@ Six science categories (Acute, Chronic, Ecological, Fate & Transport, Atmospheri
 
 | Capability | Status | Description |
 |------------|--------|-------------|
-| **CAMEO NFPA sqlite** | 📝 TODO (#1) | CAMEO Chemicals NFPA 704 ratings |
-| **IARC table** | 📝 TODO (#8) | IARC carcinogen classification |
-| **ODP/GWP/IPCC atmo** | 📝 TODO (#8) | Ozone/GWP atmospheric tables |
-| **CAA HAP list** | 📝 TODO (#8) | Clean Air Act HAP list |
+| **CAMEO NFPA sqlite** | ✅ active (#1) | CAMEO Chemicals NFPA 704 ratings (`packages.doss_core.cameo.lookup_cameo`, bundled `data/cameo_nfpa.sqlite`) |
+| **IARC table** | ✅ active (#22) | IARC carcinogen classification (`packages.auto_p2oasys.adapters.lookup_tables.gather_iarc`) |
+| **ODP/GWP/IPCC atmo** | ✅ active (#22) | Ozone/GWP atmospheric tables (`lookup_tables.gather_odp_gwp`, `atmospheric.gather_ipcc_gwp`) |
+| **CAA HAP list** | ✅ active (#22) | Clean Air Act HAP list (`packages.auto_p2oasys.adapters.lookup_tables.gather_hap`) |
 
 ### Environment Variables
 - `CAMEO_NFPA_DB` — Path to CAMEO NFPA SQLite
@@ -165,7 +165,7 @@ Six science categories (Acute, Chronic, Ecological, Fate & Transport, Atmospheri
 | Capability | Status | Description |
 |------------|--------|-------------|
 | **DoSS app** | ✅ active | Streamlit DoSS row generator |
-| **assess() spine** | 📝 TODO (#5) | Core assessment orchestration |
+| **assess() spine** | ✅ active (#22) | Core assessment orchestration: `packages.auto_p2oasys.auto_p2oasys` (expert-first routing) |
 
 ### Environment Variables
 - `PYTHONPATH` — Set to repo root if not using editable install

@@ -191,11 +191,26 @@ def test_p2oasys_score_lookup():
 
 
 def test_p2oasys_matrix_scorer():
-    """P2OASys matrix scorer is TODO."""
+    """TURI hazard matrix scorer loads the bundled matrix and scores hazard data."""
     registry = load_registry()
     cap = registry["capabilities"]["p2oasys_matrix_scorer"]
-    assert cap["status"] == "TODO", "p2oasys_matrix_scorer should be TODO until PR #8"
-    pytest.skip("p2oasys_matrix_scorer is TODO (PR #8)")
+    assert cap["status"] == "active"
+
+    scorer = importlib.import_module(cap["module"])
+    for fn in cap.get("functions", []):
+        assert callable(getattr(scorer, fn)), fn
+    assert scorer.DEFAULT_MATRIX_PATH.is_file(), scorer.DEFAULT_MATRIX_PATH
+
+    matrix = scorer.load_p2oasys_matrix(scorer.DEFAULT_MATRIX_PATH)
+    assert "Acute Human Effects" in matrix
+    assert "Physical Properties" in matrix
+
+    scores = scorer.compute_p2oasys_scores(
+        {"hazard_metrics": {"flash_point": ["-20 °C"]}}, matrix
+    )
+    assert isinstance(scores, dict) and scores
+    physical = scores.get("Physical Properties", {})
+    assert physical.get("_category_max") is not None, "Flash point should score Physical Properties"
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -310,35 +325,65 @@ def test_glove_hsp_screen():
 
 
 def test_cameo_nfpa_sqlite():
-    """CAMEO NFPA sqlite is TODO."""
+    """CAMEO NFPA sqlite returns real NFPA 704 ratings from the bundled database."""
     registry = load_registry()
     cap = registry["capabilities"]["cameo_nfpa_sqlite"]
-    assert cap["status"] == "TODO", "cameo_nfpa_sqlite should be TODO until PR #1"
-    pytest.skip("cameo_nfpa_sqlite is TODO (PR #1)")
+    assert cap["status"] == "active"
+
+    from packages.doss_core.cameo import lookup_cameo
+    from packages.auto_p2oasys.adapters.cameo import gather_nfpa, is_cameo_available
+
+    assert is_cameo_available(), "Bundled CAMEO NFPA database not found"
+    hit = lookup_cameo("67-64-1")
+    assert hit is not None, "Acetone should be in the CAMEO NFPA database"
+    assert (hit["nfpa_health"], hit["nfpa_flame"], hit["nfpa_instability"]) == (1, 3, 0)
+
+    endpoints = {ev.endpoint: ev.value for ev in gather_nfpa("67-64-1")}
+    assert endpoints.get("nfpa_health") == 1
+    assert endpoints.get("nfpa_flam") == 3
 
 
 def test_iarc_table():
-    """IARC table is TODO."""
+    """IARC table returns the carcinogen group from the bundled CSV."""
     registry = load_registry()
     cap = registry["capabilities"]["iarc_table"]
-    assert cap["status"] == "TODO", "iarc_table should be TODO until PR #8"
-    pytest.skip("iarc_table is TODO (PR #8)")
+    assert cap["status"] == "active"
+
+    mod = importlib.import_module(cap["module"])
+    evidence = mod.gather_iarc("71-43-2")
+    assert len(evidence) == 1
+    assert evidence[0].endpoint == "iarc"
+    assert evidence[0].value == "1", "Benzene is IARC Group 1"
+    assert mod.gather_iarc("67-64-1") == []
 
 
 def test_odp_gwp_ipcc():
-    """ODP/GWP/IPCC tables are TODO."""
+    """ODP/GWP table returns real values, and the IPCC atmospheric tables are bundled."""
     registry = load_registry()
     cap = registry["capabilities"]["odp_gwp_ipcc"]
-    assert cap["status"] == "TODO", "odp_gwp_ipcc should be TODO until PR #8"
-    pytest.skip("odp_gwp_ipcc is TODO (PR #8)")
+    assert cap["status"] == "active"
+
+    mod = importlib.import_module(cap["module"])
+    endpoints = {ev.endpoint: ev.value for ev in mod.gather_odp_gwp("75-69-4")}
+    assert endpoints.get("odp") == 1.0, "CFC-11 has ODP 1.0"
+
+    from packages.auto_p2oasys.adapters.atmospheric import is_ipcc_available
+
+    assert is_ipcc_available(), "Bundled IPCC atmospheric tables not found"
 
 
 def test_caa_hap_list():
-    """CAA HAP list is TODO."""
+    """CAA 112(b) HAP list flags listed chemicals from the bundled CSV."""
     registry = load_registry()
     cap = registry["capabilities"]["caa_hap_list"]
-    assert cap["status"] == "TODO", "caa_hap_list should be TODO until PR #8"
-    pytest.skip("caa_hap_list is TODO (PR #8)")
+    assert cap["status"] == "active"
+
+    mod = importlib.import_module(cap["module"])
+    evidence = mod.gather_hap("71-43-2")
+    assert len(evidence) == 1
+    assert evidence[0].endpoint == "hap"
+    assert evidence[0].value is True, "Benzene is a CAA HAP"
+    assert mod.gather_hap("67-64-1") == []
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -390,11 +435,23 @@ def test_doss_app():
 
 
 def test_assess_spine():
-    """assess() spine is TODO."""
+    """Assessment spine (automatic scoring, expert-first) returns real scores offline."""
     registry = load_registry()
     cap = registry["capabilities"]["assess_spine"]
-    assert cap["status"] == "TODO", "assess_spine should be TODO until PR #5"
-    pytest.skip("assess_spine is TODO (PR #5)")
+    assert cap["status"] == "active"
+
+    mod = importlib.import_module(cap["module"])
+    entry = getattr(mod, cap["functions"][0])
+    assert callable(entry)
+
+    result = entry("67-64-1")
+    assert result.error is None
+    assert result.mode.value == "expert"
+    assert isinstance(result.overall, (int, float)) and 0 <= result.overall <= 10
+
+    fast = entry("67-64-1", force_fast=True)
+    assert fast.mode.value == "expert+fast"
+    assert isinstance(fast.fast_overall, (int, float))
 
 
 # ─────────────────────────────────────────────────────────────────────────────
