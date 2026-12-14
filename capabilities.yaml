@@ -76,13 +76,18 @@ capabilities:
     name: "TURI hazard matrix + scorer"
     description: "Full TURI hazard matrix computation and scoring"
     module: "packages.p2oasys_scorer"
+    functions:
+      - "load_p2oasys_matrix"
+      - "compute_p2oasys_scores"
+      - "compute_p2oasys_scores_with_trace"
     required: false
     licensed: false
     env_vars:
       - "P2OASYS_MATRIX_PATH"
     test_id: "test_capabilities::test_p2oasys_matrix_scorer"
-    pr: "#8"
-    status: "TODO"
+    pr: "#22"
+    status: "active"
+    note: "Scorer v6.9 merged in #22 (9166469); bundled matrix in packages/p2oasys_scorer/data"
 
   # ─────────────────────────────────────────────────────────────────────────────
   # SDS enrichment capabilities
@@ -165,49 +170,63 @@ capabilities:
     name: "CAMEO NFPA sqlite"
     description: "CAMEO Chemicals NFPA 704 ratings from local SQLite database"
     module: "packages.doss_core.cameo"
+    functions:
+      - "lookup_cameo"
+      - "packages.auto_p2oasys.adapters.cameo.gather_nfpa"
     required: false
     licensed: false
     env_vars:
       - "CAMEO_NFPA_DB"
     test_id: "test_capabilities::test_cameo_nfpa_sqlite"
     pr: "#1"
-    status: "TODO"
+    status: "active"
+    note: "Bundled data/cameo_nfpa.sqlite"
 
   iarc_table:
     name: "IARC carcinogen table"
     description: "IARC carcinogen classification lookup"
-    module: "packages.p2oasys_scorer.iarc_lookup"
+    module: "packages.auto_p2oasys.adapters.lookup_tables"
+    functions:
+      - "gather_iarc"
     required: false
     licensed: false
     env_vars:
       - "IARC_TABLE_PATH"
     test_id: "test_capabilities::test_iarc_table"
-    pr: "#8"
-    status: "TODO"
+    pr: "#22"
+    status: "active"
+    note: "Bundled packages/p2oasys_scorer/data/iarc_by_cas.csv"
 
   odp_gwp_ipcc:
     name: "ODP/GWP/IPCC atmo tables"
     description: "Ozone Depletion Potential and Global Warming Potential tables"
-    module: "packages.p2oasys_scorer.atmo_gwp"
+    module: "packages.auto_p2oasys.adapters.lookup_tables"
+    functions:
+      - "gather_odp_gwp"
+      - "packages.auto_p2oasys.adapters.atmospheric.gather_ipcc_gwp"
     required: false
     licensed: false
     env_vars:
       - "ODP_GWP_TABLE_PATH"
     test_id: "test_capabilities::test_odp_gwp_ipcc"
-    pr: "#8"
-    status: "TODO"
+    pr: "#22"
+    status: "active"
+    note: "Bundled packages/p2oasys_scorer/data/odp_gwp_by_cas.csv and data/atmo IPCC tables"
 
   caa_hap_list:
     name: "CAA HAP list"
     description: "Clean Air Act Hazardous Air Pollutants list lookup"
-    module: "packages.p2oasys_scorer.neshap_hap"
+    module: "packages.auto_p2oasys.adapters.lookup_tables"
+    functions:
+      - "gather_hap"
     required: false
     licensed: false
     env_vars:
       - "CAA_HAP_LIST_PATH"
     test_id: "test_capabilities::test_caa_hap_list"
-    pr: "#8"
-    status: "TODO"
+    pr: "#22"
+    status: "active"
+    note: "Bundled packages/p2oasys_scorer/data/caa112b_hap_by_cas.csv"
 
   # ─────────────────────────────────────────────────────────────────────────────
   # External tools (optional, licensed)
@@ -264,14 +283,17 @@ capabilities:
 
   assess_spine:
     name: "assess() spine"
-    description: "Core assessment orchestration function"
-    module: "packages.assess"
+    description: "Core assessment orchestration: automatic TURI hazard scoring with expert-first routing"
+    module: "packages.auto_p2oasys"
+    functions:
+      - "auto_p2oasys"
     required: false
     licensed: false
     env_vars: []
     test_id: "test_capabilities::test_assess_spine"
-    pr: "#5"
-    status: "TODO"
+    pr: "#22"
+    status: "active"
+    note: "Implemented as packages.auto_p2oasys.auto_p2oasys (merged in #22); packages.assess.assess is a compatibility stub"
 
   # ─────────────────────────────────────────────────────────────────────────────
   # GHaz7/GHaz8 stack capabilities (from fast TURI hazard scoring — not yet ported)
@@ -370,19 +392,19 @@ capabilities:
 # PR responsibility map — which PRs must fill in their TODO entries
 # ─────────────────────────────────────────────────────────────────────────────
 pr_responsibility:
-  "#1":
-    - cameo_nfpa_sqlite
-  "#5":
-    - assess_spine
+  "#1": []  # cameo_nfpa_sqlite merged
+  "#5": []  # assess_spine implemented by #22
   "#6":
     - ecosar_pyepisuite
   "#7":
     - pubchem_ftp_bulk
-  "#8":
+  "#8": []  # scorer and lookup tables merged via #22
+  "#22":
     - p2oasys_matrix_scorer
     - iarc_table
     - odp_gwp_ipcc
     - caa_hap_list
+    - assess_spine
   "#9":
     - iuclid_dossiers
   "#10":

@@ -70,6 +70,23 @@ def check_module_exists(module_path: str) -> bool:
         return False
 
 
+SCORER_DATA_DIR = REPO_ROOT / "packages" / "p2oasys_scorer" / "data"
+
+
+def _scorer_data_file(name: str) -> Path | None:
+    """Bundled scorer reference table, if present."""
+    path = SCORER_DATA_DIR / name
+    return path if path.is_file() else None
+
+
+def _bundled_cameo_db() -> Path | None:
+    """Bundled CAMEO NFPA SQLite (repo data/ or scorer data/), if present."""
+    for path in (REPO_ROOT / "data" / "cameo_nfpa.sqlite", SCORER_DATA_DIR / "cameo_nfpa.sqlite"):
+        if path.is_file():
+            return path
+    return None
+
+
 def check_capability_status(cap_id: str, cap: dict[str, Any]) -> dict[str, Any]:
     """
     Check status of a single capability.
@@ -153,14 +170,16 @@ def check_capability_status(cap_id: str, cap: dict[str, Any]) -> dict[str, Any]:
             result["env_hint"] = "P2OASYS_SCORE_LOOKUP_DB"
 
     elif cap_id == "p2oasys_matrix_scorer":
-        matrix_dir = P2OASysConfig.matrix_dir()
-        if not matrix_dir or not matrix_dir.is_dir():
-            result["status"] = STATUS_MISSING_DATA
-            result["reason"] = "Matrix directory not configured"
-            result["env_hint"] = "P2OASYS_MATRIX_DIR"
-        else:
+        from packages.p2oasys_scorer import DEFAULT_MATRIX_PATH, SCORER_VERSION
+
+        matrix_path = Path(DEFAULT_MATRIX_PATH)
+        if matrix_path.is_file():
             result["status"] = STATUS_ACTIVE
-            result["reason"] = f"Matrix dir: {matrix_dir}"
+            result["reason"] = f"{SCORER_VERSION}; matrix: {matrix_path.name}"
+        else:
+            result["status"] = STATUS_MISSING_DATA
+            result["reason"] = f"Hazard matrix not found: {matrix_path}"
+            result["env_hint"] = "P2OASYS_MATRIX_PATH"
 
     elif cap_id == "fisher_sds_enrich":
         if SDSEnrichConfig.fisher_enabled():
@@ -214,7 +233,7 @@ def check_capability_status(cap_id: str, cap: dict[str, Any]) -> dict[str, Any]:
         result["reason"] = "HSP glove polymer screening available"
 
     elif cap_id == "cameo_nfpa_sqlite":
-        db_path = ScorerConfig.cameo_nfpa_db()
+        db_path = ScorerConfig.cameo_nfpa_db() or _bundled_cameo_db()
         if db_path and db_path.is_file():
             result["status"] = STATUS_ACTIVE
             result["reason"] = f"CAMEO NFPA: {db_path.name}"
@@ -224,7 +243,7 @@ def check_capability_status(cap_id: str, cap: dict[str, Any]) -> dict[str, Any]:
             result["env_hint"] = "CAMEO_NFPA_DB"
 
     elif cap_id == "iarc_table":
-        table_path = ScorerConfig.iarc_table()
+        table_path = ScorerConfig.iarc_table() or _scorer_data_file("iarc_by_cas.csv")
         if table_path and table_path.is_file():
             result["status"] = STATUS_ACTIVE
             result["reason"] = f"IARC table: {table_path.name}"
@@ -234,7 +253,7 @@ def check_capability_status(cap_id: str, cap: dict[str, Any]) -> dict[str, Any]:
             result["env_hint"] = "IARC_TABLE_PATH"
 
     elif cap_id == "odp_gwp_ipcc":
-        table_path = ScorerConfig.odp_gwp_table()
+        table_path = ScorerConfig.odp_gwp_table() or _scorer_data_file("odp_gwp_by_cas.csv")
         if table_path and table_path.is_file():
             result["status"] = STATUS_ACTIVE
             result["reason"] = f"ODP/GWP table: {table_path.name}"
@@ -244,7 +263,7 @@ def check_capability_status(cap_id: str, cap: dict[str, Any]) -> dict[str, Any]:
             result["env_hint"] = "ODP_GWP_TABLE_PATH"
 
     elif cap_id == "caa_hap_list":
-        list_path = ScorerConfig.caa_hap_list()
+        list_path = ScorerConfig.caa_hap_list() or _scorer_data_file("caa112b_hap_by_cas.csv")
         if list_path and list_path.is_file():
             result["status"] = STATUS_ACTIVE
             result["reason"] = f"CAA HAP list: {list_path.name}"
@@ -284,8 +303,18 @@ def check_capability_status(cap_id: str, cap: dict[str, Any]) -> dict[str, Any]:
             result["reason"] = f"DoSS app not found: {app_path}"
 
     elif cap_id == "assess_spine":
-        result["status"] = STATUS_TODO
-        result["reason"] = "Planned in PR #5"
+        try:
+            from packages.auto_p2oasys import auto_p2oasys
+
+            implemented = callable(auto_p2oasys)
+        except ImportError:
+            implemented = False
+        if implemented:
+            result["status"] = STATUS_ACTIVE
+            result["reason"] = "packages.auto_p2oasys.auto_p2oasys (expert-first routing)"
+        else:
+            result["status"] = STATUS_MISSING_DATA
+            result["reason"] = "packages.auto_p2oasys.auto_p2oasys not importable"
 
     return result
 
