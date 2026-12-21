@@ -68,3 +68,7 @@ data/iuclid_cache/
 **/offline_snippets_cache*.db
 # Allow synthetic test fixtures
 !tests/fixtures/iuclid/
+
+# Local configs & secrets
+config.local.*
+*.local.*
