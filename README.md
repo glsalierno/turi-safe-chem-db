@@ -84,7 +84,7 @@ CSV export uses a DoSS-compatible column layout.
 
 ## TURI hazard scorer
 
-`packages/p2oasys_scorer/` computes TURI hazard scores from hazard evidence, using the bundled TURI Hazard Matrix (`Hazard Matrix Group Review 9-19-23.xlsx`). Scorer version: `p2oasys_scorer_v6.6_site_top2` (module names are unchanged for now).
+`packages/p2oasys_scorer/` computes TURI hazard scores from hazard evidence, using the bundled TURI Hazard Matrix (`Hazard Matrix Group Review 9-19-23.xlsx`). Scorer version: `p2oasys_scorer_v6.9_ecosar_gapfill` (module names are unchanged for now).
 
 ```python
 from packages.p2oasys_scorer import (

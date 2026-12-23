@@ -27,7 +27,7 @@ Keep Cursor posted: update this file after meaningful steps (not chat alone).
 ## Builds (code)
 - 2026-09-23 ET | code | Full score-lookup universe picker in DoSS app; priority-62 CSV optional overlay | branch `cursor/full-universe-picker-e2cc` | PR
 - 2026-09-27 ET | code | PubChem FTP bulk index for local CAS lookups; streaming parser, CLI, API fallback | branch `cursor/pubchem-ftp-bulk-8f89` | PR (draft)
-- 2026-09-23 ET | code | Full P2OASys universe picker in DoSS app; priority-62 CSV optional overlay | branch `cursor/full-universe-picker-e2cc` | PR
+- 2026-09-23 ET | code | Full expert-score universe picker in DoSS app; priority-62 CSV optional overlay | branch `cursor/full-universe-picker-e2cc` | PR
 - 2026-09-18 ~05:36 ET | code | robocopy monorepo → TURI-SafeChemDB-TeamsPack\app (excl .git/.venv/__pycache__) | sqlite+docx+bat verified | PASS
 - 2026-09-13 ET | code | Initial push + Teams-first onboarding | `3920787`, `bbc1cd1` @ main | PASS
 - 2026-09-13 ET | code | CAMEO NFPA 704 local sqlite lookup | branch `feat/cameo-nfpa-lookup` `bb162a9` | PASS (not merged to main)

@@ -5,17 +5,21 @@ type: software
 authors:
   - family-names: Salierno
     given-names: Gabriel
-    affiliation: "Toxics Use Reduction Institute, University of Massachusetts Lowell"
-    # TODO: add ORCID when available (https://orcid.org/...)
+    orcid: "https://orcid.org/0000-0002-2903-0575"
+    affiliation: "Toxics Use Reduction Institute (TURI), University of Massachusetts Lowell"
 license: MIT
 repository-code: "https://github.com/glsalierno/turi-safe-chem-db"
-version: 0.1.0
+url: "https://github.com/glsalierno/turi-safe-chem-db"
+version: "1.0.0"
+date-released: "2026-12-23"
 abstract: >-
   On-demand chemical hazard and safer-solvent screening for TURI / UMass Lowell:
   CAS lookup with identity, GHS/physchem, expert or automatic TURI hazard scores,
-  and optional SDS or Hansen enrichment.
+  and optional SDS or Hansen solubility parameter enrichment.
 keywords:
   - toxics use reduction
   - chemical hazard
   - safer solvents
+  - hazard assessment
+  - cheminformatics
   - TURI
