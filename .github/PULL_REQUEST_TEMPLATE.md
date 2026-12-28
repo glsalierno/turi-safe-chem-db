@@ -2,6 +2,14 @@
 
 <!-- Brief description of changes -->
 
+## Verification
+
+<!-- Exact command(s) run, their exit code(s), and a summary of the observed output. Never write "should work". -->
+
+- Command: `...`
+- Exit code: `...`
+- Output: ...
+
 ## Type of Change
 
 - [ ] Bug fix (non-breaking change that fixes an issue)
