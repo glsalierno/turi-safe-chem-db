@@ -67,6 +67,19 @@ if "streamlit" not in sys.modules:
     _st.download_button = _noop
     _st.expander = lambda *a, **k: _NoOp()
     _st.session_state = {}
+
+    def _cache_decorator(*dargs, **dkwargs):
+        # Supports both @st.cache_data and @st.cache_data(ttl=...) and is a no-op cache.
+        if len(dargs) == 1 and callable(dargs[0]) and not dkwargs:
+            return dargs[0]
+
+        def _wrap(func):
+            return func
+
+        return _wrap
+
+    _st.cache_data = _cache_decorator
+    _st.cache_resource = _cache_decorator
     sys.modules["streamlit"] = _st
 
 from packages.doss_core.schema import (  # noqa: E402
@@ -83,9 +96,20 @@ from packages.doss_core.pubchem import (  # noqa: E402
 )
 from apps.doss_ondemand.app import build_doss_row, generate_csv  # noqa: E402
 
-CAS_LIST_PATH = APP_DIR / "priority_cas_list.txt"
-QUEUE_PATH = APP_DIR / "priority_solvents_queue.csv"
-EXPERT_CSV = APP_DIR / "priority_expert_p2oasys_scores.csv"
+def _input_path(name: str) -> Path:
+    """Find a batch input in data/ (where the repo ships it), else next to the app."""
+    in_data = DATA_DIR / name
+    if in_data.is_file():
+        return in_data
+    next_to_app = APP_DIR / name
+    if next_to_app.is_file():
+        return next_to_app
+    return in_data
+
+
+CAS_LIST_PATH = _input_path("priority_cas_list.txt")
+QUEUE_PATH = _input_path("priority_solvents_queue.csv")
+EXPERT_CSV = _input_path("priority_expert_p2oasys_scores.csv")
 OUT_CSV = APP_DIR / "priority62_doss_report.csv"
 OUT_SUMMARY = APP_DIR / "priority62_doss_report_summary.json"
 
