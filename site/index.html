@@ -5,8 +5,28 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>TURI Safe Chem DB — On-demand chemical hazard and safer-solvent screening</title>
   <meta name="description" content="On-demand chemical hazard and safer-solvent screening: enter a CAS number, get identity, GHS and physicochemical data, expert or automatic TURI hazard scores, and optional SDS or Hansen enrichment.">
-  <meta name="color-scheme" content="light dark">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#070b12" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f7f9fb" media="(prefers-color-scheme: light)">
+  <link rel="canonical" href="https://glsalierno.github.io/turi-safe-chem-db/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="TURI Safe Chem DB">
+  <meta property="og:title" content="TURI Safe Chem DB — On-demand chemical hazard and safer-solvent screening">
+  <meta property="og:description" content="On-demand chemical hazard and safer-solvent screening: enter a CAS number, get identity, GHS and physicochemical data, expert or automatic TURI hazard scores, and optional SDS or Hansen enrichment.">
+  <meta property="og:url" content="https://glsalierno.github.io/turi-safe-chem-db/">
+  <meta property="og:image" content="https://glsalierno.github.io/turi-safe-chem-db/assets/og-preview.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="TURI Safe Chem DB — On-demand chemical hazard and safer-solvent screening">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="TURI Safe Chem DB — On-demand chemical hazard and safer-solvent screening">
+  <meta name="twitter:description" content="On-demand chemical hazard and safer-solvent screening: enter a CAS number, get identity, GHS and physicochemical data, expert or automatic TURI hazard scores, and optional SDS or Hansen enrichment.">
+  <meta name="twitter:image" content="https://glsalierno.github.io/turi-safe-chem-db/assets/og-preview.png">
+  <meta name="twitter:image:alt" content="TURI Safe Chem DB — On-demand chemical hazard and safer-solvent screening">
+  <link rel="preload" href="vendor/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="vendor/pico-2.1.1.jade.min.css">
   <link rel="stylesheet" href="style.css">
+  <script>document.documentElement.classList.add("js");</script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to main content</a>
@@ -27,6 +47,7 @@
 
   <main id="main">
     <section class="intro" aria-labelledby="title">
+      <div class="hero-glow" aria-hidden="true"></div>
       <div class="wrap intro-grid solo">
         <div>
           <h1 id="title">TURI Safe Chem DB</h1>
@@ -70,7 +91,7 @@
           <div class="commands single">
             <div class="terminal">
               <h4>Clone, install, and run</h4>
-              <pre tabindex="0" role="region" aria-label="Clone, install, and run commands"><code>git clone https://github.com/glsalierno/turi-safe-chem-db.git
+              <div class="codeblock"><button type="button" class="copy-btn" data-copy hidden aria-label="Copy Clone, install, and run commands">Copy</button><pre tabindex="0" role="region" aria-label="Clone, install, and run commands"><code>git clone https://github.com/glsalierno/turi-safe-chem-db.git
 cd turi-safe-chem-db
 python -m venv .venv
 # Windows:  .venv\Scripts\activate
@@ -79,7 +100,7 @@ pip install -r requirements.txt
 # optional, so `packages.*` imports resolve without PYTHONPATH:
 # pip install -e .
 
-python scripts/run_doss_streamlit.py</code></pre>
+python scripts/run_doss_streamlit.py</code></pre></div>
             </div>
           </div>
           <p class="note">Open <code>http://localhost:8502</code>. For the example, pick Acetone or enter CAS <code>67-64-1</code>.</p>
@@ -173,6 +194,18 @@ python scripts/run_doss_streamlit.py</code></pre>
           <ul class="citation-links">
             <li><span>Citation metadata</span><a href="https://github.com/glsalierno/turi-safe-chem-db/blob/main/CITATION.cff">CITATION.cff</a></li>
           </ul>
+        
+          <div class="codeblock citation-bib">
+            <p class="codeblock-label" id="bibtex-label">BibTeX</p>
+            <button type="button" class="copy-btn" data-copy hidden aria-label="Copy BibTeX citation">Copy</button>
+            <pre tabindex="0" role="region" aria-labelledby="bibtex-label"><code>@software{salierno_turi_safe_chem_db_2026,
+  author  = {Salierno, Gabriel},
+  title   = {{TURI Safe Chem DB}},
+  year    = {2026},
+  version = {1.0.0},
+  url     = {https://github.com/glsalierno/turi-safe-chem-db}
+}</code></pre>
+          </div>
         </div>
       </div>
     </section>
@@ -191,5 +224,6 @@ python scripts/run_doss_streamlit.py</code></pre>
       </nav>
     </div>
   </footer>
+  <script src="site.js" defer></script>
 </body>
 </html>
