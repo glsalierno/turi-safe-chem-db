@@ -2,6 +2,8 @@
 
 On-demand chemical hazard and safer-solvent screening: enter a CAS number, get identity, GHS/physchem, expert or automatic TURI hazard scores, and optional SDS or Hansen enrichment.
 
+Landing page: [turi-safe-chem-db site](https://glsalierno.github.io/turi-safe-chem-db/) (published from `site/` once GitHub Pages is enabled).
+
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
 [![Capabilities CI](https://github.com/glsalierno/turi-safe-chem-db/actions/workflows/capabilities-ci.yml/badge.svg)](https://github.com/glsalierno/turi-safe-chem-db/actions/workflows/capabilities-ci.yml)

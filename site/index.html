@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TURI Safe Chem DB — On-demand chemical hazard and safer-solvent screening</title>
+  <meta name="description" content="On-demand chemical hazard and safer-solvent screening: enter a CAS number, get identity, GHS and physicochemical data, expert or automatic TURI hazard scores, and optional SDS or Hansen enrichment.">
+  <meta name="color-scheme" content="light dark">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="#main">TURI Safe Chem DB</a>
+      <nav aria-label="Main">
+        <ul>
+          <li><a href="#download">Get the code</a></li>
+          <li><a href="#workflow">How it works</a></li>
+          <li><a href="#docs">Documentation</a></li>
+          <li><a href="#cite">Citation</a></li>
+          <li><a href="https://github.com/glsalierno/turi-safe-chem-db">GitHub</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="intro" aria-labelledby="title">
+      <div class="wrap intro-grid solo">
+        <div>
+          <h1 id="title">TURI Safe Chem DB</h1>
+          <p class="summary">On-demand chemical hazard and safer-solvent screening: enter a CAS number and get identity, GHS and physicochemical data, <strong>expert or automatic TURI hazard scores</strong>, and optional SDS or Hansen enrichment.</p>
+          <div class="actions">
+            <a class="btn btn-primary" href="#download">Get the code</a>
+            <a class="btn" href="https://github.com/glsalierno/turi-safe-chem-db#readme">Read the docs</a>
+            <a class="btn" href="https://github.com/glsalierno/turi-safe-chem-db">View source</a>
+          </div>
+          <p class="intro-meta">Python 3.10 or later · Streamlit · MIT-licensed software</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="block" id="download" aria-labelledby="download-title">
+      <div class="wrap">
+        <div class="block-head">
+          <p class="kicker">Source · default branch</p>
+          <h2 id="download-title">Get the code</h2>
+          <p>There is no GitHub release yet. Clone the repository or download the source archive of the default branch.</p>
+        </div>
+        <div class="cards cards-2">
+          <article class="cardlet featured">
+            <p class="tag">Recommended</p>
+            <h3>Clone with git</h3>
+            <p>Clone the repository and follow the default branch.</p>
+            <p class="card-end"><a href="https://github.com/glsalierno/turi-safe-chem-db">Open the repository →</a></p>
+          </article>
+          <article class="cardlet">
+            <p class="tag">Source archive</p>
+            <h3>Source .zip</h3>
+            <p>Zip archive of the default branch.</p>
+            <p class="card-end"><a href="https://github.com/glsalierno/turi-safe-chem-db/archive/refs/heads/main.zip">Download source .zip →</a></p>
+          </article>
+        </div>
+        <p class="note"><a href="https://github.com/glsalierno/turi-safe-chem-db/archive/refs/heads/main.tar.gz">source .tar.gz</a> · This repository has no GitHub release.</p>
+
+        <div class="install" id="install">
+          <h3>Quick start</h3>
+          <p>Python 3.10 or later. From a clone:</p>
+          <div class="commands single">
+            <div class="terminal">
+              <h4>Clone, install, and run</h4>
+              <pre tabindex="0" role="region" aria-label="Clone, install, and run commands"><code>git clone https://github.com/glsalierno/turi-safe-chem-db.git
+cd turi-safe-chem-db
+python -m venv .venv
+# Windows:  .venv\Scripts\activate
+# Linux/macOS: source .venv/bin/activate
+pip install -r requirements.txt
+# optional, so `packages.*` imports resolve without PYTHONPATH:
+# pip install -e .
+
+python scripts/run_doss_streamlit.py</code></pre>
+            </div>
+          </div>
+          <p class="note">Open <code>http://localhost:8502</code>. For the example, pick Acetone or enter CAS <code>67-64-1</code>.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="block block-tint" id="workflow" aria-labelledby="workflow-title">
+      <div class="wrap">
+        <div class="block-head">
+          <p class="kicker">How it works</p>
+          <h2 id="workflow-title">From a CAS number to a hazard assessment</h2>
+          <p>The app looks up a chemical, attaches TURI hazard scores, and can add optional SDS or Hansen enrichment.</p>
+        </div>
+        <ol class="steps steps-4">
+          <li><h3>Enter a CAS number</h3><p>Use the searchable chemical picker, which covers 1,254 CAS numbers, or type a CAS number outside that set.</p></li>
+          <li><h3>Collect identity and hazard data</h3><p>PubChem supplies identity, physicochemical data, GHS, and NFPA information. Fisher and TCI SDS enrichment is optional.</p></li>
+          <li><h3>Attach TURI hazard scores</h3><p>Expert scores are used when available; otherwise automatic scores are computed. The two are labelled separately and are not averaged.</p></li>
+          <li><h3>Review or export</h3><p>See the on-screen assessment, or download a CSV in a DoSS-compatible column layout.</p></li>
+        </ol>
+        <figure class="diagram">
+          <svg class="wide" viewBox="0 0 1080 130" role="img" aria-labelledby="dg-w-t dg-w-d">
+<title id="dg-w-t">Workflow</title>
+<desc id="dg-w-d">CAS number then PubChem and SDS then TURI hazard scores then Assessment</desc>
+<defs><marker id="arr-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="dg-arrow" d="M0 0 L10 5 L0 10Z"/></marker></defs>
+<rect class="dg-main" x="10.0" y="22" width="239.5" height="86" rx="12"/>
+<text class="dg-title" x="129.8" y="58">CAS number</text>
+<text class="dg-sub" x="129.8" y="84">Picker or typed CAS</text>
+<path class="dg-line" d="M249.5 65 H279.5" marker-end="url(#arr-w)"/>
+<rect class="dg-box" x="283.5" y="22" width="239.5" height="86" rx="12"/>
+<text class="dg-title" x="403.2" y="58">PubChem and SDS</text>
+<text class="dg-sub" x="403.2" y="84">Identity, GHS, physchem</text>
+<path class="dg-line" d="M523.0 65 H553.0" marker-end="url(#arr-w)"/>
+<rect class="dg-box" x="557.0" y="22" width="239.5" height="86" rx="12"/>
+<text class="dg-title" x="676.8" y="58">TURI hazard scores</text>
+<text class="dg-sub" x="676.8" y="84">Expert or automatic</text>
+<path class="dg-line" d="M796.5 65 H826.5" marker-end="url(#arr-w)"/>
+<rect class="dg-main" x="830.5" y="22" width="239.5" height="86" rx="12"/>
+<text class="dg-title" x="950.2" y="58">Assessment</text>
+<text class="dg-sub" x="950.2" y="84">On screen or CSV</text>
+</svg>
+<svg class="narrow" viewBox="0 0 320 430" role="img" aria-labelledby="dg-n-t dg-n-d">
+<title id="dg-n-t">Workflow</title>
+<desc id="dg-n-d">CAS number then PubChem and SDS then TURI hazard scores then Assessment</desc>
+<defs><marker id="arr-n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="dg-arrow" d="M0 0 L10 5 L0 10Z"/></marker></defs>
+<rect class="dg-main" x="10" y="10" width="300" height="70" rx="12"/>
+<text class="dg-title" x="160" y="39">CAS number</text>
+<text class="dg-sub" x="160" y="63">Picker or typed CAS</text>
+<path class="dg-line" d="M160 80 V111" marker-end="url(#arr-n)"/>
+<rect class="dg-box" x="10" y="115" width="300" height="70" rx="12"/>
+<text class="dg-title" x="160" y="144">PubChem and SDS</text>
+<text class="dg-sub" x="160" y="168">Identity, GHS, physchem</text>
+<path class="dg-line" d="M160 185 V216" marker-end="url(#arr-n)"/>
+<rect class="dg-box" x="10" y="220" width="300" height="70" rx="12"/>
+<text class="dg-title" x="160" y="249">TURI hazard scores</text>
+<text class="dg-sub" x="160" y="273">Expert or automatic</text>
+<path class="dg-line" d="M160 290 V321" marker-end="url(#arr-n)"/>
+<rect class="dg-main" x="10" y="325" width="300" height="70" rx="12"/>
+<text class="dg-title" x="160" y="354">Assessment</text>
+<text class="dg-sub" x="160" y="378">On screen or CSV</text>
+</svg>
+          <figcaption>Flow as described in the README.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="block" id="docs" aria-labelledby="docs-title">
+      <div class="wrap">
+        <div class="block-head">
+          <p class="kicker">Guides and reference</p>
+          <h2 id="docs-title">Documentation</h2>
+          <p>Installation notes and optional HSPiP setup.</p>
+        </div>
+        <ul class="doc-list">
+          <li><a href="https://github.com/glsalierno/turi-safe-chem-db#readme"><div><strong>README</strong><span>Capabilities, quick start, outputs, and limits.</span></div></a></li>
+          <li><a href="https://github.com/glsalierno/turi-safe-chem-db/blob/main/docs/INSTALL.md"><div><strong>Install notes</strong><span>Environment setup details.</span></div></a></li>
+          <li><a href="https://github.com/glsalierno/turi-safe-chem-db/blob/main/docs/HSPiP_CLI.md"><div><strong>HSPiP CLI</strong><span>Optional local HSPiP setup. HSPiP is not shipped.</span></div></a></li>
+          <li><a href="https://github.com/glsalierno/turi-safe-chem-db/blob/main/CAPABILITIES.md"><div><strong>Capabilities</strong><span>Every advertised capability and its check.</span></div></a></li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="block" id="cite" aria-labelledby="cite-title">
+      <div class="wrap">
+        <div class="block-head">
+          <p class="kicker">Cite this software</p>
+          <h2 id="cite-title">Citation</h2>
+        </div>
+        <div class="citation">
+          <p class="citation-note">If you use this software, please cite it using the citation metadata. No Zenodo DOI is listed for this repository.</p>
+          <ul class="citation-links">
+            <li><span>Citation metadata</span><a href="https://github.com/glsalierno/turi-safe-chem-db/blob/main/CITATION.cff">CITATION.cff</a></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="bottom">
+    <div class="wrap bottom-inner">
+      <div>
+        <p class="bottom-title">TURI Safe Chem DB</p>
+        <p>Software released under the <a href="https://github.com/glsalierno/turi-safe-chem-db/blob/main/LICENSE">MIT License</a>.</p>
+      </div>
+      <nav class="bottom-links" aria-label="Contact and project links">
+        <a href="https://github.com/glsalierno/turi-safe-chem-db/issues">Contact via GitHub comment</a>
+        <a href="https://orcid.org/0000-0002-2903-0575">ORCID</a>
+        <a href="https://github.com/glsalierno/turi-safe-chem-db/issues/new">Open a new issue</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>
