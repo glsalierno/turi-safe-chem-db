@@ -24,8 +24,10 @@ from __future__ import annotations
 
 import os
 import re
+import time
 
 import pytest
+from playwright.sync_api import TimeoutError as PWTimeoutError
 
 APP_URL = os.environ.get("APP_URL", "http://127.0.0.1:8501")
 EXPECT_TEXT = [t.strip() for t in os.environ.get("EXPECT_TEXT", "").split("|") if t.strip()]
@@ -57,6 +59,16 @@ def app_page(browser):
     except Exception:  # noqa: BLE001 - status widget may never appear
         pass
     page.wait_for_timeout(1500)
+    # The page renders incrementally: the status widget can be absent before
+    # the script starts, and the browser can still be adding elements after
+    # the script reports that it has finished. Wait for the required content.
+    deadline = time.monotonic() + APP_TIMEOUT_MS / 1000
+    while EXPECT_TEXT and time.monotonic() < deadline:
+        if _exceptions(page):
+            break
+        if all(page.get_by_text(t, exact=False).count() > 0 for t in EXPECT_TEXT):
+            break
+        page.wait_for_timeout(200)
     page.errors = errors  # type: ignore[attr-defined]
     yield page
     context.close()
@@ -104,6 +116,10 @@ def test_upload_limit_is_in_effect(app_page):
         pytest.fail("the app has a file uploader but EXPECT_UPLOAD_LIMIT is 'none'")
     _open_expanders(app_page)
     uploaders = app_page.locator('[data-testid="stFileUploader"]')
+    try:
+        uploaders.first.wait_for(state="attached", timeout=APP_TIMEOUT_MS)
+    except PWTimeoutError:
+        pytest.fail("no file uploader found")
     count = uploaders.count()
     assert count > 0, "no file uploader found"
     problems = []
